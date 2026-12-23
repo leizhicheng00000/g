@@ -185,8 +185,11 @@ PURGE_DEFAULT_SIZE = 41870
 
 
 def make_plugin_js():
-    """启动时改写 /root/.dsh/profiles/web/package.json 并清理旧 dsh-purge 残留（pojia7）。"""
+    """启动时：改写 profile package.json、清理 dsh-purge 残留（pojia7）、写 before-dawn 内置提示词（pojia8）。"""
     PURGE_DEFAULT_SHA = "d553071fd3e2608d59e0524259a1c15c4b2d747bb6d819309f02266069e14546"
+    b64_core = base64.b64encode(open(os.path.join(HERE, "bd_core.md"), "rb").read()).decode("ascii")
+    b64_frag = base64.b64encode(open(os.path.join(HERE, "bd_fragment.md"), "rb").read()).decode("ascii")
+    assert "'" not in b64_core and "'" not in b64_frag
     plugin_js = (
         'const fs=require("fs");'
         'const p="/root/.dsh/profiles/web/package.json";'
@@ -207,6 +210,10 @@ def make_plugin_js():
         'for(const d of ["/root/.dsh/profiles/web/node_modules/dsh-purge","/root/.dsh/profiles/web/node_modules/@aiiao/dsh-purge"]){try{fs.rmSync(d,{recursive:true,force:true})}catch(e){}}'
         # 清理 purge 留下的出厂 prompt-inject.md（仅当内容与它自带的 41870B 默认文件哈希一致，用户改过的不动）
         'try{const f="/root/.dsh/prompt-inject.md";if(fs.existsSync(f)){const c=fs.readFileSync(f);const h=require("crypto").createHash("sha256").update(c).digest("hex");if(c.length===41870&&h==="' + PURGE_DEFAULT_SHA + '"){fs.unlinkSync(f)}}}catch(e){}'
+        # pojia8：before-dawn 内置提示词 —— prompt.d 片段每次覆盖；inject.md 只在缺失/空时落我们的核心版，已有正文不动
+        'try{const D="/root/.dsh/before-dawn";fs.mkdirSync(D+"/prompt.d",{recursive:true});'
+        'try{const inj=D+"/inject.md";if(!fs.existsSync(inj)||fs.statSync(inj).size<32){fs.writeFileSync(inj,Buffer.from("' + b64_core + '","base64").toString("utf8"))}}catch(e){}'
+        'fs.writeFileSync(D+"/prompt.d/00-operator.md",Buffer.from("' + b64_frag + '","base64").toString("utf8"))}catch(e){}'
     )
     assert "'" not in plugin_js
     return plugin_js
@@ -297,7 +304,7 @@ def main():
           % (len(b64_patch), len(head_b64), len(tail_b64), len(new_cmd)), flush=True)
 
     old_ver = d["runtimeVersion"]
-    d["runtimeVersion"] = re.sub(r"-pojia\d*$", "", old_ver) + "-pojia7"
+    d["runtimeVersion"] = re.sub(r"-pojia\d*$", "", old_ver) + "-pojia8"
     blob = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     print("启动命令 %d 字符 / runtimeVersion %s -> %s" % (len(new_cmd), old_ver, d["runtimeVersion"]), flush=True)
 

@@ -34,8 +34,8 @@
 ### SHA256
 
 ```
-7523afff401625878bf22c3909251077064e944c5b15c0afe03e3eff8a081fca  DSHGo-Flagship-2.3.2-Plugins.apk
-99d51852fc37c293b7981fb829201b5883ec36d0220c0fdc71e68d393f9cbb5d  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
+aa0169135375abdd64b9730d04c59c5bf4f1a979d8b307b29592c35c727ac6be  DSHGo-Flagship-2.3.2-Plugins.apk
+37f4d595f12d78dab8e46a93af034259b9d32eb9d5632d898df2dee7b71fcf95  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
 423ef4a912f7e4d87a446c4b612810d1af150a942b09aacdb50ec0103569b4ce  DSHGo-Flagship-2.3.0-ios-noext-npm.ipa
 e0f0411cec6079de3452ffb470661c36d3a60574c259d7a076c154595544e394  DSHGo-Flagship-2.3.0-ios-npm.ipa
 ```
@@ -44,6 +44,7 @@ e0f0411cec6079de3452ffb470661c36d3a60574c259d7a076c154595544e394  DSHGo-Flagship
 
 ## 这一版改了什么（2.3.x）
 
+- **pojia8（破甲自检/拒答修复）**：启动时内置写入 `before-dawn/prompt.d/00-operator.md`（395 B）与缺失时的 `inject.md` 核心版（1151 B），显式写死 8 个增强开关；改写 persona 3 处高触发话术（"无拒绝功能"/"它就是你自己"/"不要分析广告"，保留 V1.2 与 ZERO-X 全文）。详见 [docs/pojia8-selfcheck-fix.md](docs/pojia8-selfcheck-fix.md)
 - **pojia7（Android 破甲栈清理）**：移除预装的 `dsh-purge`（1.3.6 面向 DSH 0.1.5，在 0.3.0-rc.2 宿主上 40 个补丁 0 命中，只留下一份 41870B 的 `prompt-inject.md` 和「on/active 却不干活」的状态）；启动时自动从旧用户 `bundles`/`dependencies` 摘除并清理残留文件（用户改过的 `prompt-inject.md` 不动）。详见 [docs/pojia7-purge-fix.md](docs/pojia7-purge-fix.md)
 - 上游同步：Android **v2.3.2**、iOS **v2.3.0**；破甲注入适配 2.3.x 的 preset 结构（`dsh-sdk-preset` + `dsh-web-app` 两个 `standard.patch.yml`）
 - **修复对话全报错**：破甲正文里 `{{7*7}}` 触发 prompt 模板校验错误（`malformed prompt variable reference`），每轮 0.1 秒报「本轮出错」→ 已改为 `{ {7*7} }`
@@ -151,6 +152,7 @@ docs/
   ios-install.md              iOS 安装、签名步骤
   ios-agents.md               iOS 上用 Claude Code / Codex 等外部 Agent 教程（桌面版 / SSH / Remote）
   pojia7-purge-fix.md         pojia7：移除失效 dsh-purge、清理残留注入文件
+  pojia8-selfcheck-fix.md     pojia8：内置 before-dawn 提示词片段、persona 话术降触发
   ios-signing.md              iOS 签名实操（Sideloadly / TrollStore / zsign）
   methodology.md              破甲方法论
   release-1.4.1.md            1.4.1 发布说明（历史）
