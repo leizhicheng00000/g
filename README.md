@@ -130,7 +130,7 @@ ChatGPT 需要支持 Skydive 的套餐（免费套餐可能不可用）。完整
 ## 已知限制
 
 - `complete: true` 把官方工具说明一并丢了。工具 schema 还在，个别工具需要你提一句它才想起来用
-- iOS 沙箱禁止派生子进程：外部 CLI Agent（Claude / Codex / Gemini CLI 等）在 iOS 上装不了（官方原版同样），需连接远程主机
+- iOS 沙箱禁止派生子进程：外部 CLI Agent（Claude / Codex / Gemini CLI 等）在 iOS 上装不了（官方原版同样），需连接电脑/服务器运行；三条连接路线详解见 [docs/ios-agents.md](docs/ios-agents.md)
 - iOS 语音识别需填 DeepSeek API Key（不支持本地识别）
 - 免费签名 7 天过期，过期重签重装即可（数据不丢）
 - 无障碍 `isAccessibilityTool=true` 属非官方声明，仅供自用侧载
@@ -148,6 +148,7 @@ docs/
   release-2.3.2.md            2.3.x 发布说明
   skydive-android.md          Skydive 安卓使用教程（Shizuku / 自连 ADB / Root）
   ios-install.md              iOS 安装、签名步骤
+  ios-agents.md               iOS 上用 Claude Code / Codex 等外部 Agent 教程（桌面版 / SSH / Remote）
   ios-signing.md              iOS 签名实操（Sideloadly / TrollStore / zsign）
   methodology.md              破甲方法论
   release-1.4.1.md            1.4.1 发布说明（历史）
