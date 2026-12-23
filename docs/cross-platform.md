@@ -1,5 +1,7 @@
 # DSH Go 三平台破甲 · 1.4.1 / 1.4.0
 
+> ⚠️ 本文档对应 **1.4.1 / 1.4.0** 时期。最新 2.3.2（Android）/ 2.3.0（iOS）见 [README](../README.md) 与 [docs/release-2.3.2.md](../docs/release-2.3.2.md)。
+
 上游 `ccch1mneyyy/dsh-Go` 本来就发三平台包，只是 Android 最显眼：
 
 | 版本 | Android | iOS | 鸿蒙 |

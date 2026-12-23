@@ -1,5 +1,7 @@
 # iOS 版
 
+> ⚠️ 本文档对应 **1.4.1 / 1.4.0** 时期。最新 2.3.2（Android）/ 2.3.0（iOS）见 [README](../README.md) 与 [docs/release-2.3.2.md](../docs/release-2.3.2.md)。
+
 基于上游 `ccch1mneyyy/dsh-Go` **v1.4.1** 的 `dsh-go-1.4.1-ios-unsigned.ipa`，包本身是未签名的，装之前必须自己签。
 
 | | |

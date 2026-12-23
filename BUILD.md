@@ -1,5 +1,7 @@
 # 构建说明（Windows / Linux 通用，Python 3.10+）
 
+> ⚠️ 本文档对应 **1.4.1 / 1.4.0** 时期。最新 2.3.2（Android）/ 2.3.0（iOS）见 [README](../README.md) 与 [docs/release-2.3.2.md](../docs/release-2.3.2.md)。
+
 从**官方 APK** 到**系统层破甲 + 品牌替换 + 无障碍盲点**的成品，脚本全部在 `scripts/` 里。
 
 > 唯一需要自备的输入是上游官方包 `dsh-go-1.4.1-arm64.apk`

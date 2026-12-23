@@ -1,5 +1,7 @@
 # 三平台项目总览
 
+> ⚠️ 本文档对应 **1.4.1 / 1.4.0** 时期。最新 2.3.2（Android）/ 2.3.0（iOS）见 [README](../README.md) 与 [docs/release-2.3.2.md](../docs/release-2.3.2.md)。
+
 同一个破甲点，三个载体。上游 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 本来就同时发布 Android / iOS / 鸿蒙包，本仓库做的是把 `dsh-web-app/presets/standard.patch.yml` 里 persona 那一行换成 `complete: true` + 正文，然后按各平台的装载方式塞回去。
 
 | | Android | iOS | 鸿蒙 |

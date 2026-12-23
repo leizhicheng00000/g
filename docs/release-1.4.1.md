@@ -1,5 +1,7 @@
 # DSH Go 1.4.1 旗舰版
 
+> ⚠️ 本文档对应 **1.4.1 / 1.4.0** 时期。最新 2.3.2（Android）/ 2.3.0（iOS）见 [README](../README.md) 与 [docs/release-2.3.2.md](../docs/release-2.3.2.md)。
+
 基底：官方 `dsh-go-1.4.1-arm64.apk`（233,442,996 B，SHA256 `6186f2f9…d1f209`）。
 除下表的条目外，其余 736 个 ZIP 条目逐字节原样复制，`rootfsSha256` 未动。
 

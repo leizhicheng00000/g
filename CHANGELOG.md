@@ -1,5 +1,39 @@
 # 更新日志
 
+## v2.3.2 / v2.3.0 · 2026-12-23（Android 2.3.2 / iOS 2.3.0）
+
+上游 2.3.1 是 Android 闪退版（缺 Flutter 插件注册），官方已发 **2.3.2** 热修；iOS 官方最新为 **2.3.0**。
+
+### 修复
+
+- **对话每轮报「本轮出错」**：破甲正文里的 SSTI 探针 `{{7*7}}` 会被 `dsh-system-prompt` 的 `interpolate()` 当成模板变量（要求 `/^[a-z][a-z0-9_]*$/` 且已注册），抛 `malformed prompt variable reference "{{7*7}}" in section "deployment:persona-prefix"` → 整个 prompt 组装失败。已改为 `{ {7*7} }`。
+- **iOS 装 Codex 报 `npm was not found on this host`**：iOS runtime 未打包 npm → 补入 npm 全包 1926 个文件，`package-install.js` 的 `managerCommand` 增加 runtime 根定位兜底，manifest 同步重算（18597 → 20523 条）。
+
+### 适配
+
+- Android 2.3.2：preset 结构仍为 `- insert:` 包装，overlay `--patch` 注入照旧；`runtimeVersion` 尾缀 `-pojia6`
+- 盲点类随 R8 换名：`hm1/s0(Lsu;)Z` → `lm1/s0(Lnu;)Z`，11 个调用点，文案同步（`patch_blindspot_232.py`）
+- AXML `isAccessibilityTool` 仍为 `res/7K.xml`、`res/6h.xml` 两处
+- iOS 2.3.0：`dsh-sdk-preset` + `dsh-web-app` 两个 `standard.patch.yml` 都改（complete:true + 正文），manifest 全量重算；`runtime.zip` 75.6 MB → 79.8 MB（含 npm）
+- 预装插件 `@aiiao/dsh-before-dawn`、`dsh-purge` 保留；品牌替换保留；蜂巢 / Agent Hive 保留
+
+### 新功能：Skydive 实验室（Android）
+
+2.3.x 安卓新增 Skydive（OpenAI 屏幕共享），需先连接 Shizuku / 自连 ADB / Root 之一；ChatGPT 需支持 Skydive 的付费套餐。使用教程见 `docs/skydive-android.md`。
+
+### 产物
+
+| 文件 | 大小 | SHA256 |
+|---|---|---|
+| DSHGo-Flagship-2.3.2-Plugins.apk | 293,607,242 | `51035f3a453c7f3335f7ea794fc8d83648978acaee2c92f14b6693b967c307b5` |
+| DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk | 293,099,338 | `57c4035304cc82ab7e36028fc132b5947305096021bfb235264247ca68fbd80d` |
+| DSHGo-Flagship-2.3.0-ios-noext-npm.ipa | 175,990,142 | `423ef4a912f7e4d87a446c4b612810d1af150a942b09aacdb50ec0103569b4ce` |
+| DSHGo-Flagship-2.3.0-ios-npm.ipa | 176,109,256 | `e0f0411cec6079de3452ffb470661c36d3a60574c259d7a076c154595544e394` |
+
+上游基底：`dsh-go-2.3.2-arm64.apk`（sha256 `1e2e33af…7ae09`）；`dsh-go-2.3.0-ios-unsigned.ipa`（sha256 `1c383471…6ad39`）。
+
+---
+
 ## 跨平台 · 2026-11-27（iOS / 鸿蒙）
 
 上游本来就发三平台包：v1.4.1 有 `dsh-go-1.4.1-ios-unsigned.ipa`，v1.4.0 还有
