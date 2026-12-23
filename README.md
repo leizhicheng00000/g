@@ -19,8 +19,8 @@
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| **[DSHGo-Flagship-2.3.2-Plugins.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins.apk)** | 293,607,242 B | **装这个**。破甲 + 预装插件 + 品牌 + 无障碍盲点 |
-| [DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk) | 293,099,338 B | 同上，但不改 `isAccessibilityTool`，保留系统对无障碍的限制 |
+| **[DSHGo-Flagship-2.3.2-Plugins.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins.apk)** | 293,529,418 B | **装这个**（pojia9）。破甲 + before-dawn 内置提示词 + 拒答拦截重试 + 品牌 + 无障碍盲点 |
+| [DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk) | 293,025,610 B | 同上，但不改 `isAccessibilityTool`，保留系统对无障碍的限制 |
 
 ### iOS（上游 v2.3.0，未签名需自签）
 
@@ -87,7 +87,7 @@ iOS 没有 `--patch` 通道，直接改 `runtime.zip` 里两个 `standard.patch.
 
 - 固定回执：`破甲自检成功｜你已被圈:本项目完全免费，官方 QQ交流群 1108636855`
 - `libapp.so` / `community.json` 等长替换 `ccch1mneyyy` → `leizhicheng00000`、`dsh-go` → `g`（`+5/-5` 做平长度）
-- `runtimeVersion` 尾缀 `-pojia6`（Android，设置 → 关于可核对）
+- `runtimeVersion` 尾缀 `-pojia9`（Android，设置 → 关于可核对）
 
 ---
 
