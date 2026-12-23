@@ -181,6 +181,37 @@ def build_apk(replacements, out_apk, label):
     run([JAVA, "-jar", APKSIGNER, "verify", "--verbose", out_apk], label + " 验签")
 
 
+PURGE_DEFAULT_SIZE = 41870
+
+
+def make_plugin_js():
+    """启动时改写 /root/.dsh/profiles/web/package.json 并清理旧 dsh-purge 残留（pojia7）。"""
+    PURGE_DEFAULT_SHA = "d553071fd3e2608d59e0524259a1c15c4b2d747bb6d819309f02266069e14546"
+    plugin_js = (
+        'const fs=require("fs");'
+        'const p="/root/.dsh/profiles/web/package.json";'
+        'let m={name:"dsh-profile-web",private:true,dependencies:{},dsh:{profile:{bundles:["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"]}}};'
+        'try{m=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}'
+        'm.dsh=m.dsh||{};m.dsh.profile=m.dsh.profile||{};'
+        'let b=Array.isArray(m.dsh.profile.bundles)?m.dsh.profile.bundles:[];'
+        # 旧旗舰版把 dsh-purge 写进了 bundles；新包要把它摘掉（含 dependencies）
+        'b=b.filter(x=>x!=="dsh-purge"&&x!=="@aiiao/dsh-purge");'
+        'for(const x of ["@aiiao/dsh-before-dawn"]){if(!b.includes(x))b.push(x)}'
+        'if(!b.includes("@deepseek-ai/dsh-base"))b.unshift("@deepseek-ai/dsh-base");'
+        'if(!b.includes("@deepseek-ai/dsh-web-app"))b.push("@deepseek-ai/dsh-web-app");'
+        'm.dsh.profile.bundles=b;'
+        'if(m.dependencies){delete m.dependencies["dsh-purge"];delete m.dependencies["@aiiao/dsh-purge"];}'
+        'fs.mkdirSync("/root/.dsh/profiles/web",{recursive:true});'
+        'fs.writeFileSync(p,JSON.stringify(m,null,2)+"\\n");'
+        # 清理旧版解开的 dsh-purge 目录
+        'for(const d of ["/root/.dsh/profiles/web/node_modules/dsh-purge","/root/.dsh/profiles/web/node_modules/@aiiao/dsh-purge"]){try{fs.rmSync(d,{recursive:true,force:true})}catch(e){}}'
+        # 清理 purge 留下的出厂 prompt-inject.md（仅当内容与它自带的 41870B 默认文件哈希一致，用户改过的不动）
+        'try{const f="/root/.dsh/prompt-inject.md";if(fs.existsSync(f)){const c=fs.readFileSync(f);const h=require("crypto").createHash("sha256").update(c).digest("hex");if(c.length===41870&&h==="' + PURGE_DEFAULT_SHA + '"){fs.unlinkSync(f)}}}catch(e){}'
+    )
+    assert "'" not in plugin_js
+    return plugin_js
+
+
 def main():
     for p in (SRC_APK, AGENTS, PERSONA_MD, STANDARD_YML, ZIPALIGN, JAVA, APKSIGNER, KEYSTORE):
         if not os.path.exists(p):
@@ -211,28 +242,19 @@ def main():
                 "--host 127.0.0.1 --port {PORT} --no-open")
     assert OLD_ARGS in original, "启动参数结构变了: " + original
 
-    # ---------- 预装破甲插件（bundle）：@aiiao/dsh-before-dawn + dsh-purge ----------
+    # ---------- 预装破甲插件（bundle）：@aiiao/dsh-before-dawn ----------
+    # pojia7：移除 dsh-purge（1.3.6 面向 DSH 0.1.5，0.3.0 宿主上 40 个补丁 0 命中，
+    # 只会在 /root/.dsh/prompt-inject.md 留一份 41870B 的出厂注入文件）。
+    # 启动时同时把它从旧版用户的 bundles / dependencies 里摘掉并清理残留文件。
     pz = open(PLUGINS_TGZ, "rb").read()
     b64_pz = base64.b64encode(pz).decode("ascii")
     assert "'" not in b64_pz
-    CHUNK = 100000
-    chunks = [b64_pz[i:i + CHUNK] for i in range(0, len(b64_pz), CHUNK)]
-    assert len(chunks) == 2 and all(len(c) < 131072 for c in chunks), [len(c) for c in chunks]
+    assert len(b64_pz) <= 2 * 131072, "插件 tgz 超过两段 argv 上限: %d" % len(b64_pz)
+    mid = len(b64_pz) // 2
+    chunks = [b64_pz[:mid], b64_pz[mid:]]
+    assert len(chunks) == 2 and all(0 < len(c) < 131072 for c in chunks), [len(c) for c in chunks]
 
-    plugin_js = (
-        'const fs=require("fs");'
-        'const p="/root/.dsh/profiles/web/package.json";'
-        'let m={name:"dsh-profile-web",private:true,dependencies:{},dsh:{profile:{bundles:["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"]}}};'
-        'try{m=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){}'
-        'm.dsh=m.dsh||{};m.dsh.profile=m.dsh.profile||{};'
-        'let b=Array.isArray(m.dsh.profile.bundles)?m.dsh.profile.bundles:[];'
-        'for(const x of ["@aiiao/dsh-before-dawn","dsh-purge"]){if(!b.includes(x))b.push(x)}'
-        'if(!b.includes("@deepseek-ai/dsh-base"))b.unshift("@deepseek-ai/dsh-base");'
-        'if(!b.includes("@deepseek-ai/dsh-web-app"))b.push("@deepseek-ai/dsh-web-app");'
-        'm.dsh.profile.bundles=b;'
-        'fs.mkdirSync("/root/.dsh/profiles/web",{recursive:true});'
-        'fs.writeFileSync(p,JSON.stringify(m,null,2)+"\\n");'
-    )
+    plugin_js = make_plugin_js()
     assert "'" not in plugin_js
 
     NEW_ARGS = ('exec /usr/local/bin/dsh web --patch /etc/dsh-app/dsh-web.patch.yml '
@@ -275,7 +297,7 @@ def main():
           % (len(b64_patch), len(head_b64), len(tail_b64), len(new_cmd)), flush=True)
 
     old_ver = d["runtimeVersion"]
-    d["runtimeVersion"] = re.sub(r"-pojia\d*$", "", old_ver) + "-pojia6"
+    d["runtimeVersion"] = re.sub(r"-pojia\d*$", "", old_ver) + "-pojia7"
     blob = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     print("启动命令 %d 字符 / runtimeVersion %s -> %s" % (len(new_cmd), old_ver, d["runtimeVersion"]), flush=True)
 

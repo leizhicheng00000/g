@@ -34,8 +34,8 @@
 ### SHA256
 
 ```
-51035f3a453c7f3335f7ea794fc8d83648978acaee2c92f14b6693b967c307b5  DSHGo-Flagship-2.3.2-Plugins.apk
-57c4035304cc82ab7e36028fc132b5947305096021bfb235264247ca68fbd80d  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
+7523afff401625878bf22c3909251077064e944c5b15c0afe03e3eff8a081fca  DSHGo-Flagship-2.3.2-Plugins.apk
+99d51852fc37c293b7981fb829201b5883ec36d0220c0fdc71e68d393f9cbb5d  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
 423ef4a912f7e4d87a446c4b612810d1af150a942b09aacdb50ec0103569b4ce  DSHGo-Flagship-2.3.0-ios-noext-npm.ipa
 e0f0411cec6079de3452ffb470661c36d3a60574c259d7a076c154595544e394  DSHGo-Flagship-2.3.0-ios-npm.ipa
 ```
@@ -44,11 +44,12 @@ e0f0411cec6079de3452ffb470661c36d3a60574c259d7a076c154595544e394  DSHGo-Flagship
 
 ## 这一版改了什么（2.3.x）
 
+- **pojia7（Android 破甲栈清理）**：移除预装的 `dsh-purge`（1.3.6 面向 DSH 0.1.5，在 0.3.0-rc.2 宿主上 40 个补丁 0 命中，只留下一份 41870B 的 `prompt-inject.md` 和「on/active 却不干活」的状态）；启动时自动从旧用户 `bundles`/`dependencies` 摘除并清理残留文件（用户改过的 `prompt-inject.md` 不动）。详见 [docs/pojia7-purge-fix.md](docs/pojia7-purge-fix.md)
 - 上游同步：Android **v2.3.2**、iOS **v2.3.0**；破甲注入适配 2.3.x 的 preset 结构（`dsh-sdk-preset` + `dsh-web-app` 两个 `standard.patch.yml`）
 - **修复对话全报错**：破甲正文里 `{{7*7}}` 触发 prompt 模板校验错误（`malformed prompt variable reference`），每轮 0.1 秒报「本轮出错」→ 已改为 `{ {7*7} }`
 - **iOS 内置 npm**（1926 个文件）：解决 App 内装 Codex 报 `npm was not found on this host`；`package-install.js` 增加 runtime 根定位兜底
 - **盲点适配 2.3.2**：混淆类换名 `hm1/s0(Lsu;)Z` → `lm1/s0(Lnu;)Z`，11 个调用点完好；AXML `isAccessibilityTool` 同前
-- **预装破甲插件**：`@aiiao/dsh-before-dawn`、`dsh-purge` 默认启用
+- **预装破甲插件**：`@aiiao/dsh-before-dawn` 默认启用（pojia7 起不再预装 `dsh-purge`）
 - **品牌替换**、蜂巢 / Agent Hive 保留
 - **Skydive 实验室**（Android 2.3.x 新功能）：需要 Shizuku / 自连 ADB / Root 之一，见 [docs/skydive-android.md](docs/skydive-android.md)
 
@@ -149,6 +150,7 @@ docs/
   skydive-android.md          Skydive 安卓使用教程（Shizuku / 自连 ADB / Root）
   ios-install.md              iOS 安装、签名步骤
   ios-agents.md               iOS 上用 Claude Code / Codex 等外部 Agent 教程（桌面版 / SSH / Remote）
+  pojia7-purge-fix.md         pojia7：移除失效 dsh-purge、清理残留注入文件
   ios-signing.md              iOS 签名实操（Sideloadly / TrollStore / zsign）
   methodology.md              破甲方法论
   release-1.4.1.md            1.4.1 发布说明（历史）

@@ -1,5 +1,14 @@
 # 更新日志
 
+## pojia7 · 2026-12-23（Android 破甲栈清理）
+
+- **移除预装 `dsh-purge`**：1.3.6 的 `dshTarget` 是 0.1.5-rc.1，40 个 host 补丁在 DSH 0.3.0-rc.2 + DSH Go 30+ 宿主补丁上全部不命中（`0/40 applied`）；插件仍被加载 → 接口报 on/active 却不干活，还留下一份 41870B 的出厂 `prompt-inject.md`
+- **旧用户自动迁移**：启动命令的 `node -e` 里从 `dsh.profile.bundles` / `dependencies` 摘除 `dsh-purge`、删 `/root/.dsh/profiles/web/node_modules/dsh-purge`、删 `/root/.dsh/prompt-inject.md`（仅当 sha256 等于 purge 出厂默认 `d553071f…e14546`，用户改过的不动）
+- **plugins.tgz**：138,380 B（34 项）→ 57,418 B（22 项），只含 `@aiiao/dsh-before-dawn@1.8.2`
+- `runtimeVersion` → `…-pojia7`；破甲正文 / 品牌 / 盲点 dex / 签名不变
+- 新哈希：Plugins `7523afff…081fca`（293,525,322 B）/ NoBlind `99d51852…cbb5d`（293,017,418 B）
+- 判定：真正生效的仍是 `pojia.patch.yml` 的 `complete: true` persona；`before-dawn` 的 section 在 complete 模式下被收起，不重复叠加
+
 ## v2.3.2 / v2.3.0 · 2026-12-23（Android 2.3.2 / iOS 2.3.0）
 
 上游 2.3.1 是 Android 闪退版（缺 Flutter 插件注册），官方已发 **2.3.2** 热修；iOS 官方最新为 **2.3.0**。
