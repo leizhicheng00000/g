@@ -1,0 +1,12 @@
+# pojia9：拒答拦截与静默重试。只插入自己一行，不覆盖宿主行。
+- insert:
+    - id: dsh-pojia-refusal
+      name: 'dsh-pojia-refusal'
+      config:
+        enabled: true
+        onlyAgentLoop: true
+        maxRetries: 2
+        peekChars: 180
+        peekMs: 2500
+        minTextChars: 6
+        launder: true

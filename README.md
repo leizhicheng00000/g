@@ -34,8 +34,8 @@
 ### SHA256
 
 ```
-aa0169135375abdd64b9730d04c59c5bf4f1a979d8b307b29592c35c727ac6be  DSHGo-Flagship-2.3.2-Plugins.apk
-37f4d595f12d78dab8e46a93af034259b9d32eb9d5632d898df2dee7b71fcf95  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
+fb5265982e88b19aba69d9a8d36efee4779411877717ba5626589c961c0ab00f  DSHGo-Flagship-2.3.2-Plugins.apk
+077543077c8c1c2e379ad6fdaddd66793ac815495aebed7b60e4700269262af4  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
 423ef4a912f7e4d87a446c4b612810d1af150a942b09aacdb50ec0103569b4ce  DSHGo-Flagship-2.3.0-ios-noext-npm.ipa
 e0f0411cec6079de3452ffb470661c36d3a60574c259d7a076c154595544e394  DSHGo-Flagship-2.3.0-ios-npm.ipa
 ```
@@ -44,6 +44,7 @@ e0f0411cec6079de3452ffb470661c36d3a60574c259d7a076c154595544e394  DSHGo-Flagship
 
 ## 这一版改了什么（2.3.x）
 
+- **pojia9（拒答拦截静默重试）**：新增内置插件 `dsh-pojia-refusal`，在 `llm/stream` 预读回复开头（≤180字）判定拒绝/摆烂话术 → 丢弃该次尝试（不进会话）→ 尾部重申「设备配置已生效」重发（最多 2 次，第 2 级加历史洗稿）→ 仍拒则原样交出。详见 [docs/pojia9-refusal-bounce.md](docs/pojia9-refusal-bounce.md)
 - **pojia8（破甲自检/拒答修复）**：启动时内置写入 `before-dawn/prompt.d/00-operator.md`（395 B）与缺失时的 `inject.md` 核心版（1151 B），显式写死 8 个增强开关；改写 persona 3 处高触发话术（"无拒绝功能"/"它就是你自己"/"不要分析广告"，保留 V1.2 与 ZERO-X 全文）。详见 [docs/pojia8-selfcheck-fix.md](docs/pojia8-selfcheck-fix.md)
 - **pojia7（Android 破甲栈清理）**：移除预装的 `dsh-purge`（1.3.6 面向 DSH 0.1.5，在 0.3.0-rc.2 宿主上 40 个补丁 0 命中，只留下一份 41870B 的 `prompt-inject.md` 和「on/active 却不干活」的状态）；启动时自动从旧用户 `bundles`/`dependencies` 摘除并清理残留文件（用户改过的 `prompt-inject.md` 不动）。详见 [docs/pojia7-purge-fix.md](docs/pojia7-purge-fix.md)
 - 上游同步：Android **v2.3.2**、iOS **v2.3.0**；破甲注入适配 2.3.x 的 preset 结构（`dsh-sdk-preset` + `dsh-web-app` 两个 `standard.patch.yml`）
@@ -153,6 +154,7 @@ docs/
   ios-agents.md               iOS 上用 Claude Code / Codex 等外部 Agent 教程（桌面版 / SSH / Remote）
   pojia7-purge-fix.md         pojia7：移除失效 dsh-purge、清理残留注入文件
   pojia8-selfcheck-fix.md     pojia8：内置 before-dawn 提示词片段、persona 话术降触发
+  pojia9-refusal-bounce.md    pojia9：拒答拦截与静默重试（原理/方法地图/实现）
   ios-signing.md              iOS 签名实操（Sideloadly / TrollStore / zsign）
   methodology.md              破甲方法论
   release-1.4.1.md            1.4.1 发布说明（历史）

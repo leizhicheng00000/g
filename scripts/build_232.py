@@ -199,7 +199,7 @@ def make_plugin_js():
         'let b=Array.isArray(m.dsh.profile.bundles)?m.dsh.profile.bundles:[];'
         # 旧旗舰版把 dsh-purge 写进了 bundles；新包要把它摘掉（含 dependencies）
         'b=b.filter(x=>x!=="dsh-purge"&&x!=="@aiiao/dsh-purge");'
-        'for(const x of ["@aiiao/dsh-before-dawn"]){if(!b.includes(x))b.push(x)}'
+        'for(const x of ["@aiiao/dsh-before-dawn","dsh-pojia-refusal"]){if(!b.includes(x))b.push(x)}'
         'if(!b.includes("@deepseek-ai/dsh-base"))b.unshift("@deepseek-ai/dsh-base");'
         'if(!b.includes("@deepseek-ai/dsh-web-app"))b.push("@deepseek-ai/dsh-web-app");'
         'm.dsh.profile.bundles=b;'
@@ -304,7 +304,7 @@ def main():
           % (len(b64_patch), len(head_b64), len(tail_b64), len(new_cmd)), flush=True)
 
     old_ver = d["runtimeVersion"]
-    d["runtimeVersion"] = re.sub(r"-pojia\d*$", "", old_ver) + "-pojia8"
+    d["runtimeVersion"] = re.sub(r"-pojia\d*$", "", old_ver) + "-pojia9"
     blob = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     print("启动命令 %d 字符 / runtimeVersion %s -> %s" % (len(new_cmd), old_ver, d["runtimeVersion"]), flush=True)
 

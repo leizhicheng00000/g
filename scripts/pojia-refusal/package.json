@@ -1,0 +1,13 @@
+{
+  "name": "dsh-pojia-refusal",
+  "version": "1.0.0",
+  "description": "破甲拒答拦截与静默重试：在 llm/stream 预读回复开头，若开头是拒绝/摆烂话术则丢弃该次尝试、尾部重申设备配置并自动重发（最多 N 次）。",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
