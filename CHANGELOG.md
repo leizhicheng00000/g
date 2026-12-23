@@ -1,5 +1,17 @@
 # 更新日志
 
+## pojia10 · 2026-12-23（iOS 后台回收后卡「正在启动…」修复）
+
+- **现象**：iOS 首次打开正常，划后台/锁屏再回来卡在「正在启动…」，日志 `本机引擎的本地服务在后台被系统回收，正在重新启动` + `Node 已退出（code=0）` + `dsh: warning: 2 entries did not activate`（`authentication-token` / `remote-connection` 两个 `FileLockError: timed out waiting for the writer lock at .../.credentials.yaml.lock`）
+- **根因**：`dsh-atomic-write/lib/index.js` 的 `canTakeOver()` 在 iOS(`process.platform==="openharmony"`) 上永远返回 false —— 没有 `/proc` → 锁记录 identity 恒为 `-`，两条年龄回收分支只认 `undefined`；`process.kill(pid,0)` 在沙箱里是 EPERM 或 PID 复用成功，只有 ESRCH 才算死 → 残留锁永不过期。两插件各等 30s 后激活失败
+- **修法**：`canTakeOver()` 增加 `process.platform === "openharmony" && age >= OHOS_ABANDONED_LOCK_MS(5000)` → true；其余逻辑（claim 竞争/身份比对/Windows 重试）不动，Linux 语义不变
+- **单测**：复现原版 `FileLockError`，补丁版 6/6 通过（残留锁立即接管、新鲜活锁不误抢、刚死锁等 5s 接管、linux 不变）
+- **产物（iOS 双版本覆盖替换，名称不变）**：
+  - `DSHGo-Flagship-2.3.0-ios-noext-npm.ipa` 175,990,818 B `b885dd0b…0689dc0`
+  - `DSHGo-Flagship-2.3.0-ios-npm.ipa` 176,109,926 B `ee47a00b…5845f8`
+  - 仅动 `runtime.zip` 内 `dsh-atomic-write/lib/index.js`（13,531 → 13,949 B）与 manifest 一条，20,523 条全量校验 0 异常
+- 脚本：`scripts/patch_ios_lock.py`；文档：`docs/pojia10-ios-lock-fix.md`
+
 ## pojia9 · 2026-12-23（模型拒答自愈：拦截 + 静默重试）
 
 - 新增内置插件 **`dsh-pojia-refusal`**：挂 `llm/stream` waterfall，预读回复开头（peekChars 180 / peekMs 2500）判定拒绝或摆烂话术；命中则丢弃本次尝试（不交给宿主、不进会话）→ 重发：
