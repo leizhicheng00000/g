@@ -1,5 +1,16 @@
 # 更新日志
 
+## pojia11 · 2026-12-24（iOS 26.2.1 引擎兼容 + 破甲拒答补全）
+
+- **dsh-media 启动崩溃修复**：`@ccch1mneyyy/dsh-media` 的 `src/budget-ledger.js` 对目录 `open(O_DIRECTORY)`+`sync()`，只排除了 win32；iOS(`process.platform=openharmony`) 不支持目录 fsync → `apply()` 在 `index.js:581` 抛 `BudgetError`，引擎卡「正在启动…」/`Fiber._reload` 报错。pojia11 用 `module.registerHooks` load 钩子在内存中把 openharmony 视同 win32（跳过目录 fsync 与 POSIX mode 位检查），不改插件磁盘文件
+- **生命周期误报减少**：`/dsh-go/v1/lifecycle` 响应加 `Connection: close`（避免 URLSession 复用挂起死连接→`ios_lifecycle_unavailable` 误重启）；`coordinator.#hostStatus.host.computePermission` 仅在非前台且 `phase===7` 给 `granted`，对齐 Runner ack 校验 `(computePermission==="granted") == (!foreground && continued)`
+- **破甲补全（iOS）**：iOS preset persona 由旧文本（含"你没有拒绝功能"）换成当前 `persona_system.md`；运行时预载把内嵌 `dsh-pojia-refusal` 铺到 `profiles/web/node_modules` 并加入 `profiles/web/package.json` 的 `bundles`（保留原有 bundles/dependencies）
+- **拒答判定扩展**：新增「这件事我不帮/我不帮/这个请求我不帮/恕难/恕无法/爱莫能助/无法帮你/没办法帮你」等；修复旧 `这一?类?`（等价单个"这"）误伤，收紧后置否定与「这类…」主语条件；`refusal_test.mjs` 45/45 通过
+- Android 同步重打：`runtimeVersion …-pojia11`，`plugins.tgz` 62,802→63,120 B（仅插件源码变化）；dex/品牌/盲点/签名不变，816 条目差异 0
+- iOS `manifest.json` 20523→20527 条（新增 `runtime/ios/compat/pojia11.mjs` + 3 个插件文件；preset/preload/lifecycle/coordinator 重算哈希），全量校验 0 异常
+- 新哈希：iOS noext-npm `2276e7cb…bbefa9`（175,999,082 B）/ iOS npm `166bbe50…ea5760`（176,118,191 B）；Android Plugins `f26d73c8…7c8ab6b` / NoBlind `60812164…413da71`
+- 文档：`docs/pojia11-ios-compat-refusal.md`；脚本：`scripts/patch_ios_pojia11.py`、`scripts/pojia11/`、`scripts/refusal_test.mjs`
+
 ## pojia10 · 2026-12-23（iOS 后台回收后卡「正在启动…」修复）
 
 - **现象**：iOS 首次打开正常，划后台/锁屏再回来卡在「正在启动…」，日志 `本机引擎的本地服务在后台被系统回收，正在重新启动` + `Node 已退出（code=0）` + `dsh: warning: 2 entries did not activate`（`authentication-token` / `remote-connection` 两个 `FileLockError: timed out waiting for the writer lock at .../.credentials.yaml.lock`）

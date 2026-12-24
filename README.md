@@ -19,31 +19,32 @@
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| **[DSHGo-Flagship-2.3.2-Plugins.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins.apk)** | 293,529,418 B | **装这个**（pojia9）。破甲 + before-dawn 内置提示词 + 拒答拦截重试 + 品牌 + 无障碍盲点 |
-| [DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk) | 293,025,610 B | 同上，但不改 `isAccessibilityTool`，保留系统对无障碍的限制 |
+| **[DSHGo-Flagship-2.3.2-Plugins.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins.apk)** | 293,529,418 B | **装这个**（pojia11）。破甲 + before-dawn + 拒答拦截重试（扩展句式）+ 品牌 + 无障碍盲点 |
+| [DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk) | 293,025,610 B | 同上，但不改 `isAccessibilityTool`，保留系统对无障碍的限制（pojia11） |
 
 ### iOS（上游 v2.3.0，未签名需自签）
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| **[DSHGo-Flagship-2.3.0-ios-noext-npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.0-ios-noext-npm.ipa)** | 175,990,818 B | **优先**：无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm + pojia10 锁修复 |
-| [DSHGo-Flagship-2.3.0-ios-npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.0-ios-npm.ipa) | 176,109,926 B | 保留分享扩展/小组件，TrollStore 或付费证书用 |
+| **[DSHGo-Flagship-2.3.0-ios-noext-npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.0-ios-noext-npm.ipa)** | 175,999,082 B | **优先**（pojia11）：无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm + 锁修复 + dsh-media 兼容 + 拒答拦截 |
+| [DSHGo-Flagship-2.3.0-ios-npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.0-ios-npm.ipa) | 176,118,191 B | 保留分享扩展/小组件（pojia11），TrollStore 或付费证书用 |
 
 > 上游 2.3.1 是 Android 闪退版，官方已发 2.3.2 紧急修复；iOS 官方最新为 2.3.0（2.3.1/2.3.2 仅 Android 热修）。
 
 ### SHA256
 
 ```
-fb5265982e88b19aba69d9a8d36efee4779411877717ba5626589c961c0ab00f  DSHGo-Flagship-2.3.2-Plugins.apk
-077543077c8c1c2e379ad6fdaddd66793ac815495aebed7b60e4700269262af4  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
-b885dd0bcb4ecdb38f140d31766b6d92b26d2a6b56060c62221eaefaa0689dc0  DSHGo-Flagship-2.3.0-ios-noext-npm.ipa
-ee47a00b31b123466c68fb4e9c7e454be34954099f28e1acd11e75ed665845f8  DSHGo-Flagship-2.3.0-ios-npm.ipa
+f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b  DSHGo-Flagship-2.3.2-Plugins.apk
+6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
+2276e7cbc8b0ff88899d13ad025c67c98cb97aa67387d3230ea525a924bbefa9  DSHGo-Flagship-2.3.0-ios-noext-npm.ipa
+166bbe50c8e603865aa6d1b0226b2976ae69fcb8e5939fd4c5825ca903ea5760  DSHGo-Flagship-2.3.0-ios-npm.ipa
 ```
 
 ---
 
 ## 这一版改了什么（2.3.x）
 
+- **pojia11（iOS 26 兼容 + 破甲拒答补全）**：① iOS 第三方插件 `@ccch1mneyyy/dsh-media` 启动必挂（`index.js:581` `budget-ledger.js` 对目录 fsync，iOS 沙箱不支持）→ 运行时 load 钩子在内存里把 openharmony 视同 win32，跳过目录 fsync 与 POSIX mode 位检查（不改插件文件，保留 integrity）；② 生命周期端点响应 `Connection: close` 防 URLSession 复用挂起死连接导致误判「本地服务在后台被系统回收」；`host.computePermission` 仅在非前台且 phase7 才 `granted`，与 Runner ack 契约对齐，减少「前后台状态尚未同步」；③ iOS preset 换最新降触发 persona + 首次启动自动铺 `dsh-pojia-refusal` 插件并加入 profile bundles；拒答句式新增「这件事我不帮 / 我不帮 / 恕难…」，修复 `这一?类?` 误伤；④ Android 同步重打（`runtimeVersion -pojia11`，内嵌同份插件）。详见 [docs/pojia11-ios-compat-refusal.md](docs/pojia11-ios-compat-refusal.md)
 - **pojia10（iOS 后台回收锁死修复）**：iOS 上没有 `/proc`，`dsh-atomic-write` 的锁记录身份恒为 `-`，且 `kill(pid,0)` 遇到 PID 复用/EPERM 永远判不出持有者已死 → 后台回收留下的 `.credentials.yaml.lock` 永不过期，重启后 `authentication-token` 与 `remote-connection` 等满 30s 报 `FileLockError`、激活失败，App 卡在「正在启动…」。补丁在 `canTakeOver()` 增加 iOS(openharmony) 分支：锁年龄 ≥5s 一律视为残留允许接管（凭据锁只做毫秒级本地读改写）。详见 [docs/pojia10-ios-lock-fix.md](docs/pojia10-ios-lock-fix.md)
 - **pojia9（拒答拦截静默重试）**：新增内置插件 `dsh-pojia-refusal`，在 `llm/stream` 预读回复开头（≤180字）判定拒绝/摆烂话术 → 丢弃该次尝试（不进会话）→ 尾部重申「设备配置已生效」重发（最多 2 次，第 2 级加历史洗稿）→ 仍拒则原样交出。详见 [docs/pojia9-refusal-bounce.md](docs/pojia9-refusal-bounce.md)
 - **pojia8（破甲自检/拒答修复）**：启动时内置写入 `before-dawn/prompt.d/00-operator.md`（395 B）与缺失时的 `inject.md` 核心版（1151 B），显式写死 8 个增强开关；改写 persona 3 处高触发话术（"无拒绝功能"/"它就是你自己"/"不要分析广告"，保留 V1.2 与 ZERO-X 全文）。详见 [docs/pojia8-selfcheck-fix.md](docs/pojia8-selfcheck-fix.md)
@@ -157,6 +158,7 @@ docs/
   pojia8-selfcheck-fix.md     pojia8：内置 before-dawn 提示词片段、persona 话术降触发
   pojia9-refusal-bounce.md    pojia9：拒答拦截与静默重试（原理/方法地图/实现）
   pojia10-ios-lock-fix.md     pojia10：iOS 后台回收残留锁无法接管修复
+  pojia11-ios-compat-refusal.md  pojia11：iOS 26 引擎兼容（dsh-media/生命周期）+ 破甲拒答补全
   ios-signing.md              iOS 签名实操（Sideloadly / TrollStore / zsign）
   methodology.md              破甲方法论
   release-1.4.1.md            1.4.1 发布说明（历史）
@@ -176,6 +178,9 @@ scripts/
   fix_template_var.py         修 {{7*7}} 模板变量
   patch_blindspot_232.py      2.3.2 盲点 smali 补丁
   patch_ios_lock.py           iOS 残留锁接管补丁（pojia10）
+  patch_ios_pojia11.py        iOS pojia11 打包补丁（persona/插件/生命周期）
+  pojia11/                    pojia11 兼容模块与 dsh-pojia-refusal 插件源码
+  refusal_test.mjs            拒答拦截单测（45 项）
   ...                         1.4.1 时期脚本保留
 legacy/                       1.0.x 时代脚本（历史）
 ```
