@@ -47,10 +47,10 @@
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `DSHGo-Flagship-2.3.0-ios-noext-npm.ipa` | 175,999,082 B | `2276e7cbc8b0ff88899d13ad025c67c98cb97aa67387d3230ea525a924bbefa9` |
-| `DSHGo-Flagship-2.3.0-ios-npm.ipa` | 176,118,191 B | `166bbe50c8e603865aa6d1b0226b2976ae69fcb8e5939fd4c5825ca903ea5760` |
-| `DSHGo-Flagship-2.3.2-Plugins.apk` | 293,529,418 B | `f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b` |
-| `DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk` | 293,025,610 B | `6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71` |
+| `DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa` | 175,999,082 B | `2276e7cbc8b0ff88899d13ad025c67c98cb97aa67387d3230ea525a924bbefa9` |
+| `DSH Go 2.3.0 苹果旗舰版 保留扩展 内置npm.ipa` | 176,118,191 B | `166bbe50c8e603865aa6d1b0226b2976ae69fcb8e5939fd4c5825ca903ea5760` |
+| `DSH Go 2.3.2 安卓旗舰版 含盲点补丁.apk` | 293,529,418 B | `f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b` |
+| `DSH Go 2.3.2 安卓旗舰版 无盲点补丁.apk` | 293,025,610 B | `6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71` |
 
 - iOS：`manifest.json` 20523 → 20527 条（新增 `runtime/ios/compat/pojia11.mjs` + 3 个插件文件），修改的 preset / preload / lifecycle / coordinator 全部重算 sha256+size，全量校验 0 异常。
 - Android：仅 `plugins.tgz` 更新（62,802 → 63,120 B，含新正则），`runtimeVersion` 尾缀 → `-pojia11`；dex / 品牌 / 盲点 / 签名校验通过（816 条目差异 0）。
@@ -70,7 +70,7 @@
 
 ### iOS（iPhone 14 / iOS 26.2.1 等）
 
-1. 爱思助手 → IPA 签名 → 选 `DSHGo-Flagship-2.3.0-ios-noext-npm.ipa` → Apple ID `8613647524651` → 立即签名 → 打开已签名 IPA 位置 → 双击安装（**覆盖安装，勿卸载**）。
+1. 爱思助手 → IPA 签名 → 选 `DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa` → Apple ID `8613647524651` → 立即签名 → 打开已签名 IPA 位置 → 双击安装（**覆盖安装，勿卸载**）。
 2. 手机「设置 → 通用 → VPN与设备管理」信任描述文件。
 3. 首次进 App 等 1～3 分钟（解压 runtime，约 80MB→230MB+，别切后台/锁屏）。
 4. 设置 → 后台运行 → 打开「音频保护」。
@@ -82,7 +82,7 @@
 
 ### Android
 
-覆盖安装 `DSHGo-Flagship-2.3.2-Plugins.apk`（同签名，勿卸载清数据）；设置 → 关于 可核对 `runtimeVersion` 尾缀 `-pojia11`。
+覆盖安装 `DSH Go 2.3.2 安卓旗舰版 含盲点补丁.apk`（同签名，勿卸载清数据）；设置 → 关于 可核对 `runtimeVersion` 尾缀 `-pojia11`。
 
 ## 已知边界（不打包票的部分）
 

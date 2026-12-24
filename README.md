@@ -19,25 +19,27 @@
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| **[DSHGo-Flagship-2.3.2-Plugins.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins.apk)** | 293,529,418 B | **装这个**（pojia11）。破甲 + before-dawn + 拒答拦截重试（扩展句式）+ 品牌 + 无障碍盲点 |
-| [DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk) | 293,025,610 B | 同上，但不改 `isAccessibilityTool`，保留系统对无障碍的限制（pojia11） |
+| **[DSH Go 2.3.2 安卓旗舰版 含盲点补丁.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.2-Android-Flagship.apk)** | 293,529,418 B | **装这个**（pojia11）。破甲 + before-dawn + 拒答拦截重试（扩展句式）+ 品牌 + 无障碍盲点 |
+| [DSH Go 2.3.2 安卓旗舰版 无盲点补丁.apk](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.2-Android-Flagship-NoBlind.apk) | 293,025,610 B | 同上，但不改 `isAccessibilityTool`，保留系统对无障碍的限制（pojia11） |
 
 ### iOS（上游 v2.3.0，未签名需自签）
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| **[DSHGo-Flagship-2.3.0-ios-noext-npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.0-ios-noext-npm.ipa)** | 175,999,082 B | **优先**（pojia11）：无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm + 锁修复 + dsh-media 兼容 + 拒答拦截 |
-| [DSHGo-Flagship-2.3.0-ios-npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSHGo-Flagship-2.3.0-ios-npm.ipa) | 176,118,191 B | 保留分享扩展/小组件（pojia11），TrollStore 或付费证书用 |
+| **[DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa)** | 175,999,082 B | **优先**（pojia11）：无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm + 锁修复 + dsh-media 兼容 + 拒答拦截 |
+| [DSH Go 2.3.0 苹果旗舰版 保留扩展 内置npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.0-iOS-Flagship-NPM.ipa) | 176,118,191 B | 保留分享扩展/小组件（pojia11），TrollStore 或付费证书用 |
 
 > 上游 2.3.1 是 Android 闪退版，官方已发 2.3.2 紧急修复；iOS 官方最新为 2.3.0（2.3.1/2.3.2 仅 Android 热修）。
+
+> 命名：本地分发包使用 `DSH Go 2.3.x 平台 中文说明`（如 `DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa`）；GitHub Release 附件名仅支持 ASCII，对应 `DSH-Go-…`（上表链接即指向它），字节与哈希完全相同。
 
 ### SHA256
 
 ```
-f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b  DSHGo-Flagship-2.3.2-Plugins.apk
-6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71  DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk
-2276e7cbc8b0ff88899d13ad025c67c98cb97aa67387d3230ea525a924bbefa9  DSHGo-Flagship-2.3.0-ios-noext-npm.ipa
-166bbe50c8e603865aa6d1b0226b2976ae69fcb8e5939fd4c5825ca903ea5760  DSHGo-Flagship-2.3.0-ios-npm.ipa
+f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b  DSH-Go-2.3.2-Android-Flagship.apk
+6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71  DSH-Go-2.3.2-Android-Flagship-NoBlind.apk
+2276e7cbc8b0ff88899d13ad025c67c98cb97aa67387d3230ea525a924bbefa9  DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa
+166bbe50c8e603865aa6d1b0226b2976ae69fcb8e5939fd4c5825ca903ea5760  DSH-Go-2.3.0-iOS-Flagship-NPM.ipa
 ```
 
 ---
@@ -96,7 +98,7 @@ iOS 没有 `--patch` 通道，直接改 `runtime.zip` 里两个 `standard.patch.
 
 ### Android
 
-1. 直接安装 `DSHGo-Flagship-2.3.2-Plugins.apk`（签名与旧版一致，可直接覆盖）
+1. 直接安装 `DSH Go 2.3.2 安卓旗舰版 含盲点补丁.apk`（签名与旧版一致，可直接覆盖）
 2. 若从官方包换过来（签名不同）→ 先卸载官方版再装
 3. 打开 App → 选「本机」→ 等运行环境装完
 4. `/permission` → **Full access**；「设置 → 权限 → 默认新会话」也设为 **Full access**
@@ -104,7 +106,7 @@ iOS 没有 `--patch` 通道，直接改 `runtime.zip` 里两个 `standard.patch.
 ### iOS
 
 1. 电脑装爱思助手 / Sideloadly，手机连电脑
-2. 选 `DSHGo-Flagship-2.3.0-ios-noext-npm.ipa` 签名 → 安装
+2. 选 `DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa` 签名 → 安装
 3. 手机「设置 → 通用 → VPN与设备管理」→ 信任描述文件
 4. 首次启动等 1～3 分钟解压 runtime.zip 属正常
 

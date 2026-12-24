@@ -6,14 +6,14 @@ iOS 包为 **unsigned**，装之前必须自签（Apple ID 免费签名 7 天，
 
 | 文件 | 说明 |
 |---|---|
-| `DSHGo-Flagship-2.3.0-ios-noext-npm.ipa` | **推荐**。无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm |
-| `DSHGo-Flagship-2.3.0-ios-npm.ipa` | 保留分享扩展/小组件（ShareExtension / CompanionWidget），TrollStore 或付费证书用 |
+| `DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa` | **推荐**。无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm |
+| `DSH Go 2.3.0 苹果旗舰版 保留扩展 内置npm.ipa` | 保留分享扩展/小组件（ShareExtension / CompanionWidget），TrollStore 或付费证书用 |
 
 ## 步骤（免费 Apple ID，爱思助手）
 
 1. 电脑安装爱思助手（pc.25pp.com）或 Sideloadly（sideloadly.io）
 2. 手机连电脑，点「信任此电脑」
-3. 爱思助手：工具箱 → IPA 签名 → 导入 `DSHGo-Flagship-2.3.0-ios-noext-npm.ipa` → 添加 Apple ID（**手机号前加 86**，如 `8613647524651`）→ 立即签名
+3. 爱思助手：工具箱 → IPA 签名 → 导入 `DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa` → 添加 Apple ID（**手机号前加 86**，如 `8613647524651`）→ 立即签名
    Sideloadly：选 IPA → 填 Apple ID → Start
 4. 签名成功后打开「已签名 IPA 位置」→ 双击装到手机
 5. 手机「设置 → 通用 → VPN与设备管理」→ 信任你的 Apple ID

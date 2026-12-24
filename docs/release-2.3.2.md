@@ -11,12 +11,14 @@
 
 | 文件 | 大小 | SHA256 | 用途 |
 |---|---|---|---|
-| `DSHGo-Flagship-2.3.2-Plugins.apk` | 293,529,418 | `f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b` | **Android 推荐**：破甲 + before-dawn + 拒答拦截重试（pojia11 扩展句式）+ 品牌 + 盲点补丁 |
-| `DSHGo-Flagship-2.3.2-Plugins-NoBlind.apk` | 293,025,610 | `6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71` | 同上但不含 AXML/dex 盲点补丁 |
-| `DSHGo-Flagship-2.3.0-ios-noext-npm.ipa` | 175,999,082 | `2276e7cbc8b0ff88899d13ad025c67c98cb97aa67387d3230ea525a924bbefa9` | **iOS 推荐**：无扩展 + 内置 npm + 锁修复 + iOS 26 兼容 + 拒答拦截 |
-| `DSHGo-Flagship-2.3.0-ios-npm.ipa` | 176,118,191 | `166bbe50c8e603865aa6d1b0226b2976ae69fcb8e5939fd4c5825ca903ea5760` | 保留分享扩展/小组件（TrollStore 或付费证书用） |
+| `DSH Go 2.3.2 安卓旗舰版 含盲点补丁.apk` | 293,529,418 | `f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b` | **Android 推荐**：破甲 + before-dawn + 拒答拦截重试（pojia11 扩展句式）+ 品牌 + 盲点补丁 |
+| `DSH Go 2.3.2 安卓旗舰版 无盲点补丁.apk` | 293,025,610 | `6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71` | 同上但不含 AXML/dex 盲点补丁 |
+| `DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa` | 175,999,082 | `2276e7cbc8b0ff88899d13ad025c67c98cb97aa67387d3230ea525a924bbefa9` | **iOS 推荐**：无扩展 + 内置 npm + 锁修复 + iOS 26 兼容 + 拒答拦截 |
+| `DSH Go 2.3.0 苹果旗舰版 保留扩展 内置npm.ipa` | 176,118,191 | `166bbe50c8e603865aa6d1b0226b2976ae69fcb8e5939fd4c5825ca903ea5760` | 保留分享扩展/小组件（TrollStore 或付费证书用） |
 
 完整哈希见 `SHA256SUMS.txt`。
+
+> 本地/桌面安装包使用中文名 `DSH Go …`；GitHub Release 附件名仅支持 ASCII：`DSH-Go-2.3.2-Android-Flagship.apk` / `DSH-Go-2.3.2-Android-Flagship-NoBlind.apk` / `DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa` / `DSH-Go-2.3.0-iOS-Flagship-NPM.ipa`（同哈希）。
 
 ## 本版修复链（pojia7 → pojia11）
 

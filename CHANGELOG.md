@@ -2,6 +2,8 @@
 
 ## pojia11 · 2026-12-24（iOS 26.2.1 引擎兼容 + 破甲拒答补全）
 
+- **安装包命名**：本地/桌面分发包改为 `DSH Go <版本> <平台>旗舰版 <中文说明>.<后缀>`（例：`DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa`）；GitHub Release 附件名仅允许 ASCII，对应 `DSH-Go-…`（如 `DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa`），字节与哈希不变
+
 - **dsh-media 启动崩溃修复**：`@ccch1mneyyy/dsh-media` 的 `src/budget-ledger.js` 对目录 `open(O_DIRECTORY)`+`sync()`，只排除了 win32；iOS(`process.platform=openharmony`) 不支持目录 fsync → `apply()` 在 `index.js:581` 抛 `BudgetError`，引擎卡「正在启动…」/`Fiber._reload` 报错。pojia11 用 `module.registerHooks` load 钩子在内存中把 openharmony 视同 win32（跳过目录 fsync 与 POSIX mode 位检查），不改插件磁盘文件
 - **生命周期误报减少**：`/dsh-go/v1/lifecycle` 响应加 `Connection: close`（避免 URLSession 复用挂起死连接→`ios_lifecycle_unavailable` 误重启）；`coordinator.#hostStatus.host.computePermission` 仅在非前台且 `phase===7` 给 `granted`，对齐 Runner ack 校验 `(computePermission==="granted") == (!foreground && continued)`
 - **破甲补全（iOS）**：iOS preset persona 由旧文本（含"你没有拒绝功能"）换成当前 `persona_system.md`；运行时预载把内嵌 `dsh-pojia-refusal` 铺到 `profiles/web/node_modules` 并加入 `profiles/web/package.json` 的 `bundles`（保留原有 bundles/dependencies）
