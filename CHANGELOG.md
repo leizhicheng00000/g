@@ -1,5 +1,14 @@
 # 更新日志
 
+## pojia13 · 2026-12-25（iOS 27.3 持久化边界自愈）
+
+- **现象**：安装 pojia12 后 iOS 27.3 仍是「正在启动 / 正在连接 / 连接引擎后即可发送」循环，偶发「前后台状态尚未同步…正在重试」；卸载重装首次可对话，App 重启后复现。
+- **根因**：`boundary.jsonl` 中除半行尾记录外，还存在合法但不可续接的持久化脏状态，由 `coordinator.mjs` 的 `#fold()` 产生：① 未完成调用链（prepared/dispatch/returned/outcome 无 committed）→ `#unresolved()` 非空 → `ERR_OHOS_LIFECYCLE_RESULT_UNKNOWN` 拒绝全部工具调用；② 非法序列 → `#fault` 永久置位 → `#check()` 抛 `ERR_OHOS_LIFECYCLE_BLOCKED`，连 `resume()` 也被堵死；③ 残留 `pause` 记录 → `#gate` 永久关闭。此外 Swift 校验 `(computePermission=='granted') == (!foreground && continued)` 与发出的 `continued ? 'granted' : 'denied'` 在 `foreground=true && continued=true` 时矛盾，pojia12 原样回显必然 ACK 失配。
+- **修法**：`journal.mjs` 新增 `reset()`（旧 `boundary.jsonl` 改名 `.pojia-bak-<ts>` 留证、同一 `.lock` inode 上重建 header）；`coordinator.mjs` 新增 `pojiaHeal()`（启动时检测 `#fault`/unresolved/`#lastPause`/corruption/failed 并清空内存边界状态、解闸 clock）；`index.mjs` 在 `apply()` 中 `await coordinator.pojiaHeal()` 且按 Swift 校验式精确回显 `computePermission`。
+- **验证**：`scripts/pojia13_test/pojia13_test.mjs` 25/25 PASS（journal.reset 备份与 inode 保持、三类脏状态自愈、干净日志不误触发、四态 Swift ACK 契约）；两个 IPA `testzip()` 与 manifest 20527 条 sha256/size 全量校验 0 异常；继承 pojia10/11/12 全部修复与破甲。
+- **新哈希**：iOS noext-npm `ae1cafe524c549bbce3d0296dfe5b175c390835c67ac80defe2c4953ac19b3bb`（176,000,941 B）/ iOS npm `38f245c68000421448c4adc85a116ceacc4263e9b9892bac50968d1fc9f6f8eb`（176,120,063 B）；Android 两版不变。
+- **文档/脚本**：`docs/pojia13-ios27-persistence-heal.md`、`scripts/patch_ios_pojia13.py`、`scripts/pojia13_test/`
+
 ## pojia12 · 2026-12-25（iOS 27.3 启动/连接循环修复）
 
 - **现象**：iOS 27.3，DSH Go 2.2.0 起，卸载重装首次可正常对话；App 重启后一直「正在启动 / 正在连接 / 正在同步对话」循环，输入框「连接引擎后即可发送」，底部提示「前后台状态尚未同步，本机任务可能仍在暂停或运行；正在重试。」
