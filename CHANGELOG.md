@@ -1,5 +1,14 @@
 # 更新日志
 
+## pojia12 · 2026-12-25（iOS 27.3 启动/连接循环修复）
+
+- **现象**：iOS 27.3，DSH Go 2.2.0 起，卸载重装首次可正常对话；App 重启后一直「正在启动 / 正在连接 / 正在同步对话」循环，输入框「连接引擎后即可发送」，底部提示「前后台状态尚未同步，本机任务可能仍在暂停或运行；正在重试。」
+- **根因**：提示来自 `EngineChannel.swift:519`，由 `EngineLifecycle.failure` 触发。① `runtime/ohos/lifecycle/journal.mjs` 的 `decode()` 对半行尾记录/校验不匹配直接返回永久 `corruption`，新引擎 `#check()` 抛 `ERR_OHOS_LIFECYCLE_BLOCKED` → ACK `blocked=true` 且工具调用全卡；卸载重装清掉 `boundary.jsonl` 所以首次正常。② `index.mjs` host ACK 的 `host.foreground` / `computePermission` 来自原生 snapshot，iOS 27.3 重启后与 Swift UIKit 观测可能不同步，且 journal 末尾残留 `pause` 闸会按住前台会话，`EngineLifecycle.send()` 严格校验失败 → `ios_lifecycle_ack` 循环。
+- **修法**：`decode()` 返回 `validEnd`，`openBoundaryJournal()` 遇损坏自动截断到最后一条有效记录并 sync（无有效记录重写 header）；`/dsh-go/v1/lifecycle` host 分支容错调用 `observeHost()`、前台 `foreground=true && paused` 时 `coordinator.resume()` 解闸、ACK 回显 Runner 提交的 `foreground`/`computePermission` 且 `nativeHost` 保底 `available=1,clockFailed=0`、`blocked=false`，保留 `Connection: close`。
+- **验证**：`scripts/pojia12_test/pojia12_test.mjs` 16/16 PASS（三类 journal 自愈 + 四态 Swift ACK 契约）；两个 IPA `testzip()` 与 manifest 20527 条 sha256/size 全量校验 0 异常；继承 pojia10/11 全部修复与破甲。
+- **新哈希**：iOS noext-npm `866644bf91b2ad326de5cc88ae19c18761ddbc073fa435914ecfb0c6c70b5a10`（175,999,978 B）/ iOS npm `8a8633208f8a318f198ef3c6afd753ef676d19d9807a27864e26dbf6d5bb558f`（176,119,077 B）；Android 两版不变。
+- **文档/脚本**：`docs/pojia12-ios27-lifecycle-fix.md`、`scripts/patch_ios_pojia12.py`、`scripts/pojia12_test/`
+
 ## pojia11 · 2026-12-24（iOS 26.2.1 引擎兼容 + 破甲拒答补全）
 
 - **安装包命名**：本地/桌面分发包改为 `DSH Go <版本> <平台>旗舰版 <中文说明>.<后缀>`（例：`DSH Go 2.3.0 苹果旗舰版 无扩展 内置npm.ipa`）；GitHub Release 附件名仅允许 ASCII，对应 `DSH-Go-…`（如 `DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa`），字节与哈希不变
