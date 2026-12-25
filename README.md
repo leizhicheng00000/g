@@ -26,8 +26,8 @@
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| **[DSH Go 2.3.0 苹果旗舰版 27.3启动循环修复 无扩展 内置npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa)** | 176,000,941 B | **优先**（pojia13）：iOS 27.3 启动循环持久化边界自愈 + 无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm + 锁修复 + dsh-media 兼容 + 拒答拦截 |
-| [DSH Go 2.3.0 苹果旗舰版 27.3启动循环修复 保留扩展 内置npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.0-iOS-Flagship-NPM.ipa) | 176,120,063 B | 保留分享扩展/小组件（pojia13），TrollStore 或付费证书用 |
+| **[DSH Go 2.3.0 苹果旗舰版 27.3启动循环修复 无扩展 内置npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa)** | 176,001,925 B | **优先**（pojia14）：诊断包实证修复 iOS 27.3 引擎重启循环 + 无扩展（免费 Apple ID 只占 1 个 App ID）+ 内置 npm + 锁修复 + dsh-media 兼容 + 拒答拦截 |
+| [DSH Go 2.3.0 苹果旗舰版 27.3启动循环修复 保留扩展 内置npm.ipa](https://github.com/leizhicheng00000/g/releases/latest/download/DSH-Go-2.3.0-iOS-Flagship-NPM.ipa) | 176,121,002 B | 保留分享扩展/小组件（pojia14），TrollStore 或付费证书用 |
 
 > 上游 2.3.1 是 Android 闪退版，官方已发 2.3.2 紧急修复；iOS 官方最新为 2.3.0（2.3.1/2.3.2 仅 Android 热修）。
 
@@ -38,14 +38,15 @@
 ```
 f26d73c8171dfa9a30f613fc2bf28fd1cc240a7edc3c9dda651d5667e7c8ab6b  DSH-Go-2.3.2-Android-Flagship.apk
 6081216459c4e486d78aa0618a92063e667fb3dfc020ba23cab4bf6be413da71  DSH-Go-2.3.2-Android-Flagship-NoBlind.apk
-ae1cafe524c549bbce3d0296dfe5b175c390835c67ac80defe2c4953ac19b3bb  DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa
-38f245c68000421448c4adc85a116ceacc4263e9b9892bac50968d1fc9f6f8eb  DSH-Go-2.3.0-iOS-Flagship-NPM.ipa
+11d2257423cab6165d72e21049a132bff24af8b095ec9b072eb9040d84dfef55  DSH-Go-2.3.0-iOS-Flagship-NoExt-NPM.ipa
+1fbd5e1938ce665981e044475aeaabb651d3bef232b4e8154102ecc838939994  DSH-Go-2.3.0-iOS-Flagship-NPM.ipa
 ```
 
 ---
 
 ## 这一版改了什么（2.3.x）
 
+- **pojia14（诊断包实证 + 阻断 iOS 27.3 引擎重启循环）**：诊断包 `engine.log` 显示引擎已 running，但 `ios_lifecycle_unavailable` 连续 2 次触发 `restartAfterLostServer()`，70 秒内重启 4 次。修法：移除 pojia11 的 `connection: close`（iOS 27.3 URLSession ConnectionLost 回归）、加 `[pojia-lifecycle]` stdout 诊断日志、CFNetwork 认证连续 3 次无 host ACK 时返 401 保险丝以永久阻断误判重启。23/23 单测通过。详见 [docs/pojia14-ios27-diagnostic-restart-fix.md](docs/pojia14-ios27-diagnostic-restart-fix.md)
 - **pojia13（iOS 27.3 持久化边界自愈）**：pojia12 只修了 journal 尾部半行；重启循环的深层根因是 `boundary.jsonl` 里合法但不可续接的脏状态（未 committed 调用链 / 非法序列 `#fault` / 残留 `pause` 闸），卸载重装清掉该文件所以首次正常。新增 `journal.reset()`（旧日志改名 `.pojia-bak-<ts>` 留证、同 inode 重建 header）与 `pojiaHeal()`（启动时自动自愈并解闸），并按 Swift 校验式精确回显 `computePermission`。25/25 单测通过，覆盖安装无需清数据。详见 [docs/pojia13-ios27-persistence-heal.md](docs/pojia13-ios27-persistence-heal.md)
 - **pojia12（iOS 27.3 启动/连接循环修复）**：卸载重装首次可对话、App 重启后「正在启动 / 正在连接 / 正在同步对话」无限循环 + 「前后台状态尚未同步…正在重试」。根因：`ohos-lifecycle` 的 `boundary.jsonl` 杀进程后留半行尾记录导致永久 `corruption` → `blocked=true`；叠加 iOS 27.3 原生 foreground/phase 快照与 UIKit 不同步、残留 pause gate，Runner 严格 ACK 校验失败。修法：journal `decode()` 返回 `validEnd`，打开时自动截断到有效前缀并 sync；host 分支容错观测 + 前台解闸 + 回显 Runner 的 host 视图使 ACK 收敛。16/16 单测通过，覆盖安装无需清数据。详见 [docs/pojia12-ios27-lifecycle-fix.md](docs/pojia12-ios27-lifecycle-fix.md)
 - **pojia11（iOS 26 兼容 + 破甲拒答补全）**：① iOS 第三方插件 `@ccch1mneyyy/dsh-media` 启动必挂（`index.js:581` `budget-ledger.js` 对目录 fsync，iOS 沙箱不支持）→ 运行时 load 钩子在内存里把 openharmony 视同 win32，跳过目录 fsync 与 POSIX mode 位检查（不改插件文件，保留 integrity）；② 生命周期端点响应 `Connection: close` 防 URLSession 复用挂起死连接导致误判「本地服务在后台被系统回收」；`host.computePermission` 仅在非前台且 phase7 才 `granted`，与 Runner ack 契约对齐，减少「前后台状态尚未同步」；③ iOS preset 换最新降触发 persona + 首次启动自动铺 `dsh-pojia-refusal` 插件并加入 profile bundles；拒答句式新增「这件事我不帮 / 我不帮 / 恕难…」，修复 `这一?类?` 误伤；④ Android 同步重打（`runtimeVersion -pojia11`，内嵌同份插件）。详见 [docs/pojia11-ios-compat-refusal.md](docs/pojia11-ios-compat-refusal.md)

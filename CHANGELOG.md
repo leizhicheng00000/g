@@ -1,5 +1,13 @@
 # 更新日志
 
+## pojia14 · 2026-12-25（诊断包实证 + 阻断 iOS 27.3 引擎重启循环）
+
+- **诊断证据**：`dsh-go-diagnostics-20261225-111246.zip`（iOS 27.3 / iPhone17,2）中 `runtime.phase=running`、`error=null`、`connection.state=connected`，但 `engine.log` 在 70 秒内出现 4 次 `dsh web: ... → 本机引擎的本地服务在后台被系统回收，正在重新启动。→ Node 已退出（code=0）`。对应 `EngineChannel.swift` 的 `ios_lifecycle_unavailable` + foreground + failures>=2 → `lostServer()` → `restartAfterLostServer()` 主动 `native?.stop()`。并非 journal 损坏或 ACK 失配。
+- **修法**：① 移除 pojia11 在 `/dsh-go/v1/lifecycle` 响应加的 `connection: 'close'`（iOS 27.3 URLSession 对该头存在 NetworkConnectionLost 回归）；② 认证与控制端点加 `[pojia-lifecycle]` stdout 诊断日志（进入诊断包 engine.log）；③ 保险丝：CFNetwork 认证连续 3 次无成功 host ACK 时返回 401 → Swift 收到 `ios_lifecycle_auth`，永不触发 `lostServer()`，引擎稳定、对话可用，不影响浏览器与 Flutter 客户端。
+- **验证**：`scripts/pojia14_test/pojia14_test.mjs` 23/23 PASS（四态 Swift ACK 契约 + 真实 `authorizeIndex()` 源码的保险丝与清零逻辑）；两 IPA `testzip()` 与 manifest 20527 条 sha256/size 全量校验 0 异常；继承 pojia10/11/12/13 全部修复与破甲。
+- **新哈希**：iOS noext-npm `11d2257423cab6165d72e21049a132bff24af8b095ec9b072eb9040d84dfef55`（176,001,925 B）/ iOS npm `1fbd5e1938ce665981e044475aeaabb651d3bef232b4e8154102ecc838939994`（176,121,002 B）；Android 两版不变。
+- **文档/脚本**：`docs/pojia14-ios27-diagnostic-restart-fix.md`、`scripts/patch_ios_pojia14.py`、`scripts/pojia14_test/`
+
 ## pojia13 · 2026-12-25（iOS 27.3 持久化边界自愈）
 
 - **现象**：安装 pojia12 后 iOS 27.3 仍是「正在启动 / 正在连接 / 连接引擎后即可发送」循环，偶发「前后台状态尚未同步…正在重试」；卸载重装首次可对话，App 重启后复现。
